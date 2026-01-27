@@ -6,6 +6,51 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+#===============================================================================
+# Platform-Specific Configuration
+#===============================================================================
+# This section handles platform-specific settings that come from CMake presets.
+# The main build logic remains platform-agnostic, with presets providing
+# platform-specific paths, definitions, and compiler flags.
+#
+# Platform Detection:
+# - PLATFORM_STM32F429: Set by stm32f429-* presets for cross-compilation
+# - Host builds: No platform flag set, uses native toolchain
+#===============================================================================
+
+# STM32F429 Platform Configuration
+if(PLATFORM_STM32F429)
+    message(STATUS "Configuring for STM32F429 platform")
+
+    # STM32 Device Definition (set by preset)
+    if(DEFINED STM32_DEVICE)
+        add_compile_definitions(${STM32_DEVICE})
+        message(STATUS "  STM32 Device: ${STM32_DEVICE}")
+    endif()
+
+    # CMSIS Core include directory
+    if(DEFINED CMSIS_INCLUDE_DIR AND EXISTS ${CMSIS_INCLUDE_DIR})
+        include_directories(${CMSIS_INCLUDE_DIR})
+        message(STATUS "  CMSIS Include: ${CMSIS_INCLUDE_DIR}")
+    else()
+        message(WARNING "CMSIS_INCLUDE_DIR not set or does not exist. "
+                       "Set environment variable or pass via preset.")
+    endif()
+
+    # CMSIS Device-specific headers (STM32F4xx)
+    if(DEFINED STM32_CMSIS_DEVICE_INCLUDE_DIR AND EXISTS ${STM32_CMSIS_DEVICE_INCLUDE_DIR})
+        include_directories(${STM32_CMSIS_DEVICE_INCLUDE_DIR})
+        message(STATUS "  STM32 CMSIS Device Include: ${STM32_CMSIS_DEVICE_INCLUDE_DIR}")
+    else()
+        message(WARNING "STM32_CMSIS_DEVICE_INCLUDE_DIR not set or does not exist. "
+                       "Set environment variable or pass via preset.")
+    endif()
+
+    # Disable certain features for bare-metal embedded builds
+    set(ENABLE_TESTING OFF)
+    message(STATUS "  Testing disabled for embedded platform")
+endif()
+
 # Prefer Clang for development (if not already specified)
 if(NOT CMAKE_CXX_COMPILER_ID)
     find_program(CLANG_CXX clang++)
@@ -126,6 +171,7 @@ enable_testing()
 # Unit tests executable
 add_executable(unit_tests
     tests/test_main.cpp
+    tests/hal/test_base_types.cpp
 )
 
 target_link_libraries(unit_tests PRIVATE
