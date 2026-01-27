@@ -172,6 +172,7 @@ enable_testing()
 add_executable(unit_tests
     tests/test_main.cpp
     tests/hal/test_base_types.cpp
+    tests/types/test_fixed_string.cpp
 )
 
 target_link_libraries(unit_tests PRIVATE
