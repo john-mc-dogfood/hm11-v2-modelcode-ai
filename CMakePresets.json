@@ -1,0 +1,111 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "stm32f429-debug",
+      "displayName": "STM32F429 Discovery - Debug",
+      "description": "Cross-compilation configuration for STM32F429 Discovery board (ARM Cortex-M4, Debug build)",
+      "binaryDir": "${sourceDir}/build/stm32f429-debug",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-arm-none-eabi.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "PLATFORM_STM32F429": "ON",
+        "STM32_DEVICE": "STM32F429xx",
+        "CMSIS_INCLUDE_DIR": {
+          "type": "PATH",
+          "value": "$env{CMSIS_INCLUDE_DIR}"
+        },
+        "STM32_CMSIS_DEVICE_INCLUDE_DIR": {
+          "type": "PATH",
+          "value": "$env{STM32_CMSIS_DEVICE_INCLUDE_DIR}"
+        }
+      },
+      "environment": {
+        "PLATFORM": "STM32F429"
+      }
+    },
+    {
+      "name": "stm32f429-release",
+      "displayName": "STM32F429 Discovery - Release",
+      "description": "Cross-compilation configuration for STM32F429 Discovery board (ARM Cortex-M4, Release build)",
+      "inherits": "stm32f429-debug",
+      "binaryDir": "${sourceDir}/build/stm32f429-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "host-debug",
+      "displayName": "Host System - Debug",
+      "description": "Native compilation for development and testing on the host system (x86_64 Linux)",
+      "binaryDir": "${sourceDir}/build/host-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "ENABLE_TESTING": "ON"
+      }
+    },
+    {
+      "name": "host-release",
+      "displayName": "Host System - Release",
+      "description": "Native compilation for host system with optimizations",
+      "inherits": "host-debug",
+      "binaryDir": "${sourceDir}/build/host-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "stm32f429-debug",
+      "configurePreset": "stm32f429-debug",
+      "displayName": "Build STM32F429 Debug",
+      "description": "Build the project for STM32F429 in debug mode"
+    },
+    {
+      "name": "stm32f429-release",
+      "configurePreset": "stm32f429-release",
+      "displayName": "Build STM32F429 Release",
+      "description": "Build the project for STM32F429 with optimizations"
+    },
+    {
+      "name": "host-debug",
+      "configurePreset": "host-debug",
+      "displayName": "Build Host Debug",
+      "description": "Build for host system in debug mode"
+    },
+    {
+      "name": "host-release",
+      "configurePreset": "host-release",
+      "displayName": "Build Host Release",
+      "description": "Build for host system with optimizations"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "host-debug",
+      "configurePreset": "host-debug",
+      "displayName": "Test Host Debug",
+      "description": "Run tests on host system (debug build)",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "host-release",
+      "configurePreset": "host-release",
+      "displayName": "Test Host Release",
+      "description": "Run tests on host system (release build)",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
