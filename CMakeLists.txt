@@ -87,6 +87,7 @@ enable_testing()
 # Test executable
 add_executable(hm11_tests
     tests/test_main.cpp
+    tests/hal/test_base_types.cpp
 )
 
 target_link_libraries(hm11_tests
