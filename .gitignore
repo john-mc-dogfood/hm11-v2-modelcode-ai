@@ -50,3 +50,13 @@ compile_commands.json
 # Package manager artifacts
 .conan/
 .conan2/
+
+# Vendor dependencies (CMSIS, STM32Cube, etc.)
+vendor/
+
+# ARM build artifacts
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
