@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "stm32f429-debug",
+      "displayName": "STM32F429 Discovery Debug Build",
+      "description": "Cross-compilation for STM32F429 Discovery board (ARM Cortex-M4) - Debug configuration",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/stm32f429-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/toolchain-arm-none-eabi.cmake",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "STM32_DEVICE": "STM32F429xx",
+        "STM32_FAMILY": "STM32F4",
+        "CMSIS_PATH": {
+          "type": "PATH",
+          "value": "$env{CMSIS_PATH}"
+        },
+        "STM32CUBE_PATH": {
+          "type": "PATH",
+          "value": "$env{STM32CUBE_PATH}"
+        },
+        "LINKER_SCRIPT_PATH": {
+          "type": "FILEPATH",
+          "value": "$env{LINKER_SCRIPT_PATH}"
+        }
+      },
+      "environment": {
+        "CMSIS_PATH": "${sourceDir}/vendor/CMSIS",
+        "STM32CUBE_PATH": "${sourceDir}/vendor/STM32CubeF4"
+      },
+      "warnings": {
+        "dev": true,
+        "deprecated": true
+      }
+    },
+    {
+      "name": "stm32f429-release",
+      "displayName": "STM32F429 Discovery Release Build",
+      "description": "Cross-compilation for STM32F429 Discovery board (ARM Cortex-M4) - Release configuration",
+      "inherits": "stm32f429-debug",
+      "binaryDir": "${sourceDir}/build/stm32f429-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "stm32f429-debug",
+      "configurePreset": "stm32f429-debug",
+      "jobs": 4
+    },
+    {
+      "name": "stm32f429-release",
+      "configurePreset": "stm32f429-release",
+      "jobs": 4
+    }
+  ]
+}

@@ -46,10 +46,21 @@ else()
     message(STATUS "clang-tidy not found, static analysis disabled")
 endif()
 
-# Find Conan-provided packages
-find_package(fmt REQUIRED)
-find_package(spdlog REQUIRED)
-find_package(GTest REQUIRED)
+# Platform detection
+if(CMAKE_CROSSCOMPILING)
+    message(STATUS "Cross-compiling for ${CMAKE_SYSTEM_PROCESSOR}")
+    set(BUILD_TESTING OFF CACHE BOOL "Disable testing for cross-compilation" FORCE)
+else()
+    message(STATUS "Building for host platform")
+    set(BUILD_TESTING ON CACHE BOOL "Enable testing for host builds" FORCE)
+endif()
+
+# Find packages (only for host builds)
+if(NOT CMAKE_CROSSCOMPILING)
+    find_package(fmt REQUIRED)
+    find_package(spdlog REQUIRED)
+    find_package(GTest REQUIRED)
+endif()
 
 # Include directories
 include_directories(${CMAKE_SOURCE_DIR}/include)
@@ -69,26 +80,29 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     add_link_options(-fsanitize=address,undefined)
 endif()
 
-# Tests
-enable_testing()
+# Tests (only for host builds)
+if(BUILD_TESTING)
+    enable_testing()
 
-add_executable(hm11_tests
-    tests/test_main.cpp
-)
+    add_executable(hm11_tests
+        tests/test_main.cpp
+        tests/hal/test_base_types.cpp
+    )
 
-target_link_libraries(hm11_tests
-    PRIVATE
-    hm11-driver
-    GTest::gtest
-    GTest::gtest_main
-    fmt::fmt
-    spdlog::spdlog
-)
+    target_link_libraries(hm11_tests
+        PRIVATE
+        hm11-driver
+        GTest::gtest
+        GTest::gtest_main
+        fmt::fmt
+        spdlog::spdlog
+    )
 
-add_test(NAME hm11_unit_tests COMMAND hm11_tests)
+    add_test(NAME hm11_unit_tests COMMAND hm11_tests)
+endif()
 
-# Custom target for running clang-tidy manually
-if(CLANG_TIDY_EXE)
+# Custom target for running clang-tidy manually (only on host builds)
+if(CLANG_TIDY_EXE AND NOT CMAKE_CROSSCOMPILING)
     file(GLOB_RECURSE ALL_CXX_SOURCE_FILES
         ${CMAKE_SOURCE_DIR}/src/*.cpp
         ${CMAKE_SOURCE_DIR}/src/*.hpp
