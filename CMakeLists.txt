@@ -89,6 +89,7 @@ if(BUILD_TESTING)
         tests/hal/test_base_types.cpp
         tests/types/test_fixed_string.cpp
         tests/types/test_ranged_integer.cpp
+        tests/types/test_driver_types.cpp
     )
 
     target_link_libraries(hm11_tests
